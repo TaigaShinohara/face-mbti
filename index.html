@@ -239,8 +239,6 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--focus-ring);o
 /* REDO / BACK NAVIGATION */
 .stage-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 .stage-nav .btn{min-height:40px;padding:9px 16px;font-size:var(--fs-sub)}
-.result-top-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:16px 22px 0}
-.result-top-actions .btn{flex:1 1 220px;max-width:340px}
 /* TYPE DETAIL MODAL */
 .modal{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;padding:0}
 @media (min-width:640px){.modal{align-items:center;padding:24px}}
@@ -376,9 +374,6 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--focus-ring);o
 <div class="type-name" id="resultName"></div>
 <div class="type-catch" id="resultCatch"></div>
 </div>
-<div class="result-top-actions">
-<button class="btn btn-ghost" id="againBtnTop" type="button">別の写真でもう一度診断</button>
-</div>
 <div class="result-body">
 <div class="mission-result hidden" id="missionResult">
 <p class="mr-title" id="missionResultTitle"></p>
@@ -403,7 +398,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--focus-ring);o
 <div class="mini"><h3>ちょっと注意</h3><p id="resultWeak"></p></div>
 <div class="mini"><h3>恋愛スタイル</h3><p id="resultLove"></p></div>
 <div class="mini"><h3>仕事スタイル</h3><p id="resultWork"></p></div>
-<div class="mini"><h3>相性がいいタイプ（タップで見る）</h3><div class="match" id="resultMatch"></div></div>
+<div class="mini"><h3>相性がいいタイプ</h3><div class="match" id="resultMatch"></div></div>
 </div>
 <div class="face-data">
 <h3>今回の顔データ読み取り値</h3>
@@ -1146,7 +1141,6 @@ setMissionVisible(true);
 window.scrollTo({top:0, behavior:"smooth"});
 stageUpload.scrollIntoView({behavior:"smooth", block:"start"});
 }
-$("againBtnTop").addEventListener("click", goHome);
 $("homeFromResultBtn").addEventListener("click", goHome);
 $("backFromPreviewBtn").addEventListener("click", goHome);
 $("copyBtn").addEventListener("click", function(){
