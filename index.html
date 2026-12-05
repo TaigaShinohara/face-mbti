@@ -11,6 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{
+--sat:env(safe-area-inset-top, 0px); --sab:env(safe-area-inset-bottom, 0px);
 --bg:#EDE5CC; --bg2:#E3D7B4; --card:#FBF7EA; --card2:#F4EDD6;
 --ink:#1D2A44; --ink2:#5D5C4C; --line:#D8CBA3;
 --coral:#EE5346; --coral-d:#D63E31; --teal:#0E7C8C; --teal-d:#0A5F6B;
@@ -39,15 +40,15 @@ html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"M PLUS Rounded 1c",system-ui,-apple-system,"Hiragino Maru Gothic ProN",sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased}
 button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
 button{font-family:inherit;cursor:pointer}
-.wrap{max-width:880px;margin:0 auto;padding:0 18px 56px}
+.wrap{max-width:880px;margin:0 auto;padding:0 18px calc(24px + var(--sab))}
 /* HERO */
-.hero{padding:34px 0 8px;text-align:center;position:relative}
+.hero{padding:calc(14px + var(--sat)) 0 4px;text-align:center;position:relative}
 .hero-facets{position:absolute;inset:-4px -16px auto;height:200px;pointer-events:none;z-index:0}
 .hero-facets svg{width:100%;height:100%;display:block}
 .hero>*:not(.hero-facets){position:relative;z-index:1}
 .badge{display:inline-flex;align-items:center;gap:7px;background:var(--ink);color:var(--bg);font-size:var(--fs-note);font-weight:800;letter-spacing:.08em;padding:7px 14px;border-radius:var(--r-pill)}
 .badge i{width:7px;height:7px;border-radius:50%;background:var(--yellow);display:inline-block}
-h1{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:clamp(34px,8vw,56px);line-height:1.08;margin:16px 0 10px;letter-spacing:.01em}
+h1{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:clamp(30px,8vw,44px);line-height:1.08;margin:10px 0 4px;letter-spacing:.01em}
 h1 .hl{color:var(--coral)}
 h1 .hl2{color:var(--ink)}
 .lead{color:var(--ink2);font-size:var(--fs-lead);font-weight:700;max-width:560px;margin:0 auto;line-height:1.7}
@@ -55,31 +56,31 @@ h1 .hl2{color:var(--ink)}
 .hero-tags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
 .hero-tags span{font-size:var(--fs-note);font-weight:800;background:var(--card);border:1.5px solid var(--line);padding:7px 12px;border-radius:var(--r-pill)}
 /* UPLOAD */
-.stage{margin-top:26px}
-.drop{background:var(--card);border:2.5px dashed var(--drop-border);border-radius:var(--r-card);padding:34px 20px;text-align:center;box-shadow:var(--shadow);transition:border-color.2s, background.2s;position:relative}
+.stage{margin-top:14px}
+.drop{background:var(--card);border:2.5px dashed var(--drop-border);border-radius:var(--r-card);padding:20px 16px 16px;text-align:center;box-shadow:var(--shadow);transition:border-color.2s, background.2s;position:relative}
 .drop::before,.drop::after{content:"";position:absolute;width:30px;height:30px;pointer-events:none}
 .drop::before{top:13px;left:13px;background:var(--teal);clip-path:polygon(0 0,100% 0,0 100%);opacity:.8}
 .drop::after{bottom:13px;right:13px;background:var(--coral);clip-path:polygon(100% 0,100% 100%,0 100%);opacity:.8}
 .drop.drag{border-color:var(--coral);background:var(--card2)}
-.face-illo{width:126px;height:126px;margin:2px auto 14px;position:relative}
+.face-illo{width:84px;height:84px;margin:0 auto 8px;position:relative}
 .face-illo svg{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 10px rgba(29,42,68,.20))}
 .face-illo .scan{position:absolute;left:4px;right:4px;top:8px;height:26px;background:linear-gradient(180deg,transparent,rgba(14,124,140,.35),transparent);border-bottom:2px solid var(--teal);animation:scan 2.4s ease-in-out infinite;pointer-events:none}
-@keyframes scan{0%,100%{top:6px}50%{top:90px}}
+@keyframes scan{0%,100%{top:6px}50%{top:56px}}
 @media (prefers-reduced-motion: reduce){.face-illo .scan{animation:none}}
 .drop h2{font-family:"Zen Maru Gothic",sans-serif;font-size:var(--fs-h2);margin:0 0 6px}
-.drop p{color:var(--ink2);font-size:var(--fs-sub);font-weight:700;margin:0 0 18px}
+.drop p{color:var(--ink2);font-size:var(--fs-sub);font-weight:700;margin:0 0 12px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:var(--r-pill);font-weight:800;font-size:var(--fs-body);padding:13px 26px;min-height:48px;transition:transform.12s, opacity.2s}
 .btn:active{transform:scale(.97)}
 .btn-primary{background:var(--coral);color:#fff;box-shadow:0 6px 0 var(--coral-d)}
 .btn-primary:active{box-shadow:0 2px 0 var(--coral-d)}
 .btn-ghost{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:none}
 .btn:disabled{opacity:.45;cursor:not-allowed}
-.sample-row{margin-top:18px;padding-top:16px;border-top:1.5px dashed var(--line)}
+.sample-row{margin-top:12px;padding-top:12px;border-top:1.5px dashed var(--line)}
 .sample-row p{margin:0 0 10px;font-size:var(--fs-note)}
 .samples{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.sample{width:64px;height:64px;border-radius:50%;border:3px solid var(--card);outline:2px solid var(--line);padding:0;overflow:hidden;background:#eee;min-height:64px}
+.sample{width:52px;height:52px;border-radius:50%;border:3px solid var(--card);outline:2px solid var(--line);padding:0;overflow:hidden;background:#eee;min-height:52px}
 .sample img{width:100%;height:100%;display:block;object-fit:cover}
-.privacy{margin-top:16px;font-size:var(--fs-note);color:var(--ink2);font-weight:700;display:flex;gap:6px;justify-content:center;align-items:flex-start;text-align:left;max-width:480px;margin-left:auto;margin-right:auto}
+.privacy{margin-top:10px;font-size:var(--fs-note);color:var(--ink2);font-weight:700;display:flex;gap:6px;justify-content:center;align-items:flex-start;text-align:left;max-width:480px;margin-left:auto;margin-right:auto}
 .privacy svg{flex:none;margin-top:2px}
 /* PREVIEW + ANALYZING */
 .preview-card{background:var(--card);border-radius:var(--r-card);box-shadow:var(--shadow);padding:22px;text-align:center;border:1.5px solid var(--line)}
@@ -164,10 +165,10 @@ h1 .hl2{color:var(--ink)}
 .cam-error h3{margin:0 0 6px;font-size:var(--fs-body);font-family:"Zen Maru Gothic",sans-serif}
 .cam-error p{margin:0;font-size:var(--fs-sub);font-weight:700;color:var(--ink2)}
 .cam-error .actions{justify-content:flex-start;margin-top:12px}
-.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);background:var(--ink);color:var(--bg);font-weight:800;font-size:var(--fs-sub);padding:12px 20px;border-radius:var(--r-pill);box-shadow:var(--shadow);transition:transform.3s;z-index:50;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:calc(26px + var(--sab));transform:translate(-50%,80px);background:var(--ink);color:var(--bg);font-weight:800;font-size:var(--fs-sub);padding:12px 20px;border-radius:var(--r-pill);box-shadow:var(--shadow);transition:transform.3s;z-index:50;pointer-events:none}
 .toast.show{transform:translate(-50%,0)}
 /* MISSION */
-.mission{margin-top:18px;background:var(--card);border:2px solid var(--yellow);border-radius:var(--r-card);box-shadow:var(--shadow);padding:14px 18px}
+.mission{margin-top:12px;background:var(--card);border:2px solid var(--yellow);border-radius:var(--r-card);box-shadow:var(--shadow);padding:14px 18px}
 .mission-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:var(--fs-note);font-weight:800;letter-spacing:.08em;color:var(--ink2)}
 .mission-head .mission-badge{background:var(--yellow);color:#4A3200;border-radius:var(--r-pill);padding:4px 11px;letter-spacing:.04em}
 .mission-main{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:var(--fs-mission);line-height:1.35;margin:10px 0 6px}
@@ -253,6 +254,13 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--focus-ring);o
 .modal-body{padding:18px 22px 22px}
 .modal-body .desc{margin-bottom:14px}
 .modal-close{position:absolute;top:12px;right:12px;width:40px;height:40px;min-height:40px;border-radius:50%;border:none;background:rgba(255,255,255,.92);color:#1D2A44;font-size:20px;font-weight:900;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.home-nav{display:flex;gap:10px;margin-top:12px}
+.home-nav .btn{flex:1}
+.overlay{position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto;padding:calc(14px + var(--sat)) 18px calc(24px + var(--sab));display:none}
+.overlay.open{display:block}
+.overlay-head{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:880px;margin:0 auto 14px}
+.overlay-head h2{font-family:"Zen Maru Gothic",sans-serif;font-size:var(--fs-h2);margin:0}
+.overlay-inner{max-width:880px;margin:0 auto}
 </style>
 </head>
 <body>
@@ -297,6 +305,10 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--focus-ring);o
 <div class="mission-main"><span class="mission-expr" id="missionExpr"></span>で <span class="mission-target" id="missionTarget"></span> を狙え！</div>
 <p class="mission-hint" id="missionHint"></p>
 </section>
+<nav class="home-nav" id="homeNav" aria-label="その他の画面">
+<button class="btn btn-ghost" id="openGalleryBtn" type="button">16タイプ図鑑</button>
+<button class="btn btn-ghost" id="openHowBtn" type="button">診断のしくみ</button>
+</nav>
 
 <!-- STEP 1.5: CAMERA -->
 <section class="stage hidden" id="stageCamera">
@@ -410,25 +422,22 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--focus-ring);o
 </section>
 
 <!-- 16 TYPES -->
-<section class="section" id="gallerySection">
-<h2>16タイプ図鑑</h2>
-
-<div class="type-grid" id="typeGrid"></div>
+<section class="overlay" id="gallerySection" aria-label="16タイプ図鑑">
+<div class="overlay-head"><h2>16タイプ図鑑</h2><button class="btn btn-ghost" id="galleryCloseBtn" type="button">閉じる</button></div>
+<div class="overlay-inner"><div class="type-grid" id="typeGrid"></div></div>
 </section>
 
 <!-- HOW -->
-<section class="section">
-<details class="details-fold how-fold">
-<summary>診断のしくみ</summary>
-<div class="how">
+<section class="overlay" id="howSection" aria-label="診断のしくみ">
+<div class="overlay-head"><h2>診断のしくみ</h2><button class="btn btn-ghost" id="howCloseBtn" type="button">閉じる</button></div>
+<div class="overlay-inner"><div class="how">
 <ol>
 <li>写真の明るさ・色合い・コントラストを測ります。</li>
 <li>左右バランスと細部の情報量も数値化します。</li>
 <li>4つの軸（E/I・S/N・T/F・J/P）から、近いタイプを選びます。</li>
 </ol>
 <p>※ エンタメ診断です。顔から性格を判定するものではありません。</p>
-</div>
-</details>
+</div></div>
 </section>
 
 
@@ -573,6 +582,7 @@ toastTimer=setTimeout(function(){ toast.classList.remove("show");},2400);
 /* ミッションカードはホーム（写真を選ぶ画面）だけに出す。撮影中・確認中・結果では主役を譲る */
 function setMissionVisible(v){
 var mc=$("missionCard"); if(mc) mc.classList.toggle("hidden", !v);
+var hn=$("homeNav"); if(hn) hn.classList.toggle("hidden", !v);
 }
 
 /* ---------- ミッションカード表示 ---------- */
@@ -1049,7 +1059,7 @@ $("faceDataList").innerHTML =
 "<li><span>ディテール量</span><b>"+raw.detail+" / 100</b></li>";
 stagePreview.classList.add("hidden");
 stageResult.classList.add("show");
-$("heroHeader").classList.add("hidden"); $("gallerySection").classList.add("hidden");
+$("heroHeader").classList.add("hidden");
 stageResult.scrollIntoView({behavior:"smooth", block:"start"});
 generateShareCard(function(c){ var pv=$("sharePreview"); pv.src=c.toDataURL("image/jpeg",0.88); pv.classList.remove("hidden"); });
 }
@@ -1127,11 +1137,12 @@ document.addEventListener("keydown", function(e){ if(e.key==="Escape" && !$("typ
 /* 最初に戻る／やり直す（どの段階からでもトップへ戻れる共通処理） */
 function goHome(){
 stopCameraStream();
+$("gallerySection").classList.remove("open"); $("howSection").classList.remove("open");
 finishAnimation=null;
 closeTypeModal();
 var sc=$("stageCamera"); if(sc) sc.classList.add("hidden");
 stageResult.classList.remove("show");
-$("heroHeader").classList.remove("hidden"); $("gallerySection").classList.remove("hidden");
+$("heroHeader").classList.remove("hidden");
 stagePreview.classList.add("hidden");
 current.dataUrl=null; current.metrics=null; current.result=null; current.missionAchieved=false; shareCanvas=null; capturedDataUrl=null;
 previewImg.removeAttribute("src");
@@ -1142,6 +1153,10 @@ window.scrollTo({top:0, behavior:"smooth"});
 stageUpload.scrollIntoView({behavior:"smooth", block:"start"});
 }
 $("homeFromResultBtn").addEventListener("click", goHome);
+$("openGalleryBtn").addEventListener("click", function(){ $("gallerySection").classList.add("open"); });
+$("galleryCloseBtn").addEventListener("click", function(){ $("gallerySection").classList.remove("open"); });
+$("openHowBtn").addEventListener("click", function(){ $("howSection").classList.add("open"); });
+$("howCloseBtn").addEventListener("click", function(){ $("howSection").classList.remove("open"); });
 $("backFromPreviewBtn").addEventListener("click", goHome);
 $("copyBtn").addEventListener("click", function(){
 if(!current.result) return;
