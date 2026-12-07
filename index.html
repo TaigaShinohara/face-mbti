@@ -185,6 +185,9 @@ h1 .hl2{color:var(--ink)}
 .mission-result .mr-text{margin:0;font-size:var(--fs-sub);font-weight:700}
 .mission-result.achieved{border-color:var(--yellow);background:var(--achieved-bg)}
 .mission-result.achieved .mr-title{color:var(--achieved-title)}
+.ai-comment{border-radius:var(--r-box);padding:16px 18px;margin-top:18px;border:2px solid var(--teal);background:var(--card2)}
+.ai-comment .ai-badge{display:inline-block;background:var(--teal);color:#fff;font-size:var(--fs-note);font-weight:800;letter-spacing:.06em;padding:4px 11px;border-radius:var(--r-pill);margin-bottom:8px}
+.ai-comment .ai-text{margin:0;font-size:var(--fs-sub);font-weight:700}
 .confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .confetti i{position:absolute;top:-14px;width:9px;height:15px;border-radius:2px;opacity:0;animation:confetti-fall 1.6s ease-in forwards}
 @keyframes confetti-fall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(300px) rotate(560deg)}}
@@ -217,6 +220,13 @@ h1 .hl2{color:var(--ink)}
 .how{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r-card);padding:20px;box-shadow:var(--shadow)}
 .how ol{margin:0;padding-left:20px;display:grid;gap:8px;font-size:var(--fs-sub);font-weight:700}
 .how p{font-size:var(--fs-sub);color:var(--ink2);font-weight:700;margin:12px 0 0}
+.ai-diag{margin-top:16px;border-top:1.5px dashed var(--line);padding-top:14px}
+.ai-diag h3{margin:0 0 6px;font-size:var(--fs-sub);letter-spacing:.06em;color:var(--ink2)}
+.ai-diag p{margin:0 0 10px}
+.ai-diag .ai-status{font-weight:800;color:var(--ink)}
+.ai-diag .actions{justify-content:flex-start;margin-top:10px}
+.ai-diag .btn{min-height:44px;padding:10px 18px;font-size:var(--fs-sub)}
+.ai-diag .ai-test-text{background:var(--card2);border:1.5px solid var(--line);border-radius:var(--r-box);padding:10px 12px;margin-top:12px}
 footer{margin-top:36px;text-align:center;color:var(--ink2);font-size:var(--fs-note);font-weight:700;line-height:1.8}
 .btn-primary:hover{filter:brightness(1.06)}
 .btn-ghost:hover{border-color:var(--coral);color:var(--coral-d)}
@@ -392,6 +402,10 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--focus-ring);o
 <p class="mr-text" id="missionResultText"></p>
 </div>
 <p class="desc" id="resultDesc"></p>
+<div class="ai-comment hidden" id="aiComment">
+<span class="ai-badge">端末AIのひとこと</span>
+<p class="ai-text" id="aiCommentText"></p>
+</div>
 <div class="dims" id="dims"></div>
 <div class="share-box">
 <h3>シェア画像カード</h3>
@@ -437,6 +451,17 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--focus-ring);o
 <li>4つの軸（E/I・S/N・T/F・J/P）から、近いタイプを選びます。</li>
 </ol>
 <p>※ エンタメ診断です。顔から性格を判定するものではありません。</p>
+<div class="ai-diag" id="aiDiag">
+<h3>端末AI（Gemini Nano）</h3>
+<p>対応端末では、診断結果への「ひとことコメント」を端末AIが書きます。生成はすべて端末の中で行われ、写真や文章が外部に送られることはありません。</p>
+<p>状態：<span class="ai-status" id="aiStatusText">未確認</span></p>
+<div class="actions">
+<button class="btn btn-ghost" id="aiCheckBtn" type="button">状態を確認</button>
+<button class="btn btn-ghost hidden" id="aiDownloadBtn" type="button">モデルを準備</button>
+<button class="btn btn-ghost hidden" id="aiTestBtn" type="button">生成を試す</button>
+</div>
+<p class="ai-test-text hidden" id="aiTestText"></p>
+</div>
 </div></div>
 </section>
 
@@ -1062,6 +1087,7 @@ stageResult.classList.add("show");
 $("heroHeader").classList.add("hidden");
 stageResult.scrollIntoView({behavior:"smooth", block:"start"});
 generateShareCard(function(c){ var pv=$("sharePreview"); pv.src=c.toDataURL("image/jpeg",0.88); pv.classList.remove("hidden"); });
+requestAiComment();
 }
 
 /* ---------- ミッション判定 ---------- */
@@ -1157,6 +1183,97 @@ $("openGalleryBtn").addEventListener("click", function(){ $("gallerySection").cl
 $("galleryCloseBtn").addEventListener("click", function(){ $("gallerySection").classList.remove("open"); });
 $("openHowBtn").addEventListener("click", function(){ $("howSection").classList.add("open"); });
 $("howCloseBtn").addEventListener("click", function(){ $("howSection").classList.remove("open"); });
+
+/* ---------- 端末AI（Gemini Nano・アプリ版のみ） ----------
+   タイプ判定は従来のルールベース測定のまま。端末AIは結果画面の
+   「ひとことコメント」を書くためだけに使い、失敗・未対応・モデル
+   未準備のときは欄自体を出さず従来表示に倒す。通常フローでは
+   モデルを勝手にダウンロードしない（準備は下のボタンからのみ）。 */
+var __aiSeq=0, __aiPending={};
+window.__mbtiAiResolve=function(id,json){
+var p=__aiPending[id]; if(!p) return; delete __aiPending[id];
+var v=null; try{ v=JSON.parse(json); }catch(e){}
+p(v);
+};
+function aiCall(method,args,timeoutMs){
+return new Promise(function(resolve){
+if(!(window.MbtiBridge && MbtiBridge[method])){ resolve(null); return; }
+var id='a'+(++__aiSeq);
+__aiPending[id]=resolve;
+setTimeout(function(){ if(__aiPending[id]){ delete __aiPending[id]; resolve(null); } },timeoutMs||30000);
+try{ MbtiBridge[method].apply(null,[id].concat(args)); }
+catch(e){ delete __aiPending[id]; resolve(null); }
+});
+}
+function aiAvailable(){ return !!(window.MbtiBridge && MbtiBridge.aiStatus); }
+function requestAiComment(){
+var box=$("aiComment");
+box.classList.add("hidden");
+if(!aiAvailable() || !current.metrics) return;
+var m=current.metrics, t=TYPES[m.code], raw=m.raw;
+var prompt="あなたは顔写真MBTI診断（エンタメ）のコメント担当です。次の診断結果について、顔の測定値の印象に触れながら、日本語で2〜3文、合計140字以内の短いコメントを書いてください。数値そのものや専門用語は書かないこと。診断結果を否定しないこと。\n"+
+"タイプ: "+m.code+"（"+t.name+"）\n"+
+"顔の印象: 明るさ"+raw.brightness+"、鮮やかさ"+raw.saturation+"、コントラスト"+raw.contrast+"、左右バランス"+raw.symmetry+"、ディテール"+raw.detail+"（いずれも100点満点）";
+var myResult=m.code;
+aiCall("aiStatus",[],10000).then(function(st){
+if(!st) return;
+/* 状態確認が失敗した端末でも生成は通ることがあるので、その場合だけ
+   生成を1回直接試す（probe）。モデル未準備・未対応では何もしない。 */
+if(st.status==="available" || st.status==="error"){
+return aiCall("aiGenerate",[prompt],45000).then(function(r){
+if(r && r.ok && r.text && current.result===myResult){
+$("aiCommentText").textContent=r.text;
+box.classList.remove("hidden");
+}
+});
+}
+}).catch(function(){});
+}
+/* 診断のしくみ内「端末AI」セクション（状態確認／モデル準備／生成テスト） */
+var AI_STATUS_LABELS={
+available:"使えます（端末AIがコメントを生成します）",
+downloadable:"モデル未準備です（「モデルを準備」で使えるようになります）",
+downloading:"モデルをダウンロード中です",
+unavailable:"この端末では使えません",
+error:"確認できませんでした（診断のときに生成を直接試します）"
+};
+function showAiStatus(s){
+$("aiStatusText").textContent=AI_STATUS_LABELS[s]||AI_STATUS_LABELS.error;
+$("aiDownloadBtn").classList.toggle("hidden", s!=="downloadable");
+$("aiTestBtn").classList.toggle("hidden", s!=="available");
+}
+function refreshAiStatus(){
+if(!aiAvailable()){ $("aiStatusText").textContent="アプリ版でのみ使えます"; return; }
+$("aiStatusText").textContent="確認中…";
+aiCall("aiStatus",[],10000).then(function(st){
+showAiStatus(st && st.status ? st.status : "error");
+});
+}
+$("openHowBtn").addEventListener("click", refreshAiStatus);
+$("aiCheckBtn").addEventListener("click", refreshAiStatus);
+$("aiDownloadBtn").addEventListener("click", function(){
+var btn=this; btn.disabled=true;
+$("aiStatusText").textContent="モデルを準備中です…（数分かかることがあります）";
+aiCall("aiDownload",[],190000).then(function(r){
+btn.disabled=false;
+showAiStatus(r && r.status ? r.status : "error");
+});
+});
+$("aiTestBtn").addEventListener("click", function(){
+var btn=this; btn.disabled=true;
+var out=$("aiTestText"); out.classList.add("hidden");
+aiCall("aiTest",[],45000).then(function(r){
+btn.disabled=false;
+out.textContent=(r && r.ok && r.text)
+? "生成テストOK："+r.text
+: "生成テストは失敗しました。時間をおいてもう一度お試しください。";
+out.classList.remove("hidden");
+});
+});
+if(!aiAvailable()){
+$("aiStatusText").textContent="アプリ版でのみ使えます";
+$("aiCheckBtn").classList.add("hidden");
+}
 $("backFromPreviewBtn").addEventListener("click", goHome);
 $("copyBtn").addEventListener("click", function(){
 if(!current.result) return;
