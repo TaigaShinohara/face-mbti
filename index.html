@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#F3EAD8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1B2436" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FBF6EA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151C2B" media="(prefers-color-scheme: dark)">
 <title>顔写真MBTI診断</title>
 <meta name="description" content="写真の写り方で16タイプが決まるエンタメ診断。写真は端末の外に出ません。">
 <meta property="og:type" content="website">
@@ -20,190 +20,166 @@
 <link rel="stylesheet" href="assets/app.css">
 </head>
 <body>
-<main class="wrap" id="page">
+<main id="page">
 
-<header class="hero" id="heroHeader">
-<div class="hero-facets" aria-hidden="true"><svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMin slice"><polygon points="2,26 36,8 26,48" fill="#E4572E" opacity=".65"/><polygon points="26,48 58,32 46,72" fill="#1F7A8C" opacity=".55"/><polygon points="0,96 28,76 32,114" fill="#F2A03D" opacity=".6"/><polygon points="10,164 40,144 42,182" fill="#22304A" opacity=".45"/><polygon points="398,22 364,6 374,46" fill="#1F7A8C" opacity=".65"/><polygon points="374,46 342,30 354,70" fill="#E4572E" opacity=".55"/><polygon points="400,98 372,78 368,116" fill="#22304A" opacity=".45"/><polygon points="390,166 360,146 358,184" fill="#F2A03D" opacity=".6"/></svg></div>
-<span class="badge">エンタメ診断</span>
-<h1>顔写真で遊ぶ<br><span class="hl">MBTI</span>診断</h1>
-</header>
-
-<section id="stageUpload">
-<div class="drop" id="dropZone">
-<div class="face-illo" aria-hidden="true"><svg viewBox="0 0 120 120"><polygon points="46,66 74,66 80,102 40,102" fill="#F7EFDA"/><polygon points="14,44 25,25 46,14 44,38" fill="#1F7A8C"/><polygon points="46,14 74,14 76,38 44,38" fill="#22304A"/><polygon points="74,14 95,25 106,44 76,38" fill="#0A5F6B"/><polygon points="14,44 44,38 46,66 24,70" fill="#F7EFDA"/><polygon points="44,38 76,38 74,66 60,74 46,66" fill="#FCF8EC"/><polygon points="76,38 106,44 96,70 74,66" fill="#F1E5C6"/><polygon points="24,70 46,66 60,74 52,100 28,94" fill="#F4EBD2"/><polygon points="74,66 96,70 92,94 68,100 60,74" fill="#EFE0BC"/><polygon points="28,94 52,100 68,100 92,94 76,110 44,110" fill="#F7EFDA"/><polygon points="36,58 46,55 47,64 38,66" fill="#22304A"/><polygon points="74,55 84,58 82,66 73,64" fill="#22304A"/><polygon points="57,71 64,71 60,79" fill="#F2A03D"/><polygon points="26,76 37,74 32,85" fill="#EE5346" opacity=".85"/><polygon points="83,74 94,76 88,85" fill="#EE5346" opacity=".85"/><path d="M50,88 Q60,95 70,88" stroke="#22304A" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg><span class="scan"></span></div>
-<h2 tabindex="-1" data-heading>顔写真をえらんでね</h2>
-<div class="upload-actions">
-<button class="btn btn-primary" id="cameraBtn" type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>カメラで撮る</button>
-<button class="btn btn-ghost" id="pickBtn" type="button">写真を選ぶ</button>
+<section class="stage" id="stageUpload">
+<div class="poster" id="dropZone" data-mission-color>
+<header class="bar"><h1>顔写真MBTI診断</h1><nav id="homeNav" aria-label="その他の画面"><button class="link" id="openGalleryBtn" type="button">図鑑</button><button class="link" id="openHowBtn" type="button">しくみ</button></nav></header>
+<div class="mission" aria-live="polite">
+<h2 class="headline" tabindex="-1" data-heading><span id="missionTarget"></span>を狙え</h2>
+<div class="animal" id="missionAnimal"></div>
+<ul class="shots" id="missionShots" aria-label="撮り方"></ul>
 </div>
+</div>
+<div class="panel">
+<button class="btn btn-primary btn-main" id="cameraBtn" type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>カメラで撮る</button>
+<div class="pair"><button class="btn btn-ghost" id="pickBtn" type="button">写真を選ぶ</button><button class="btn btn-ghost" id="missionResetBtn" type="button">お題を変える</button></div>
 <input type="file" id="fileInput" accept="image/*" class="hidden">
 <input type="file" id="cameraFileInput" accept="image/*" capture="user" class="hidden">
 <div class="sample-row"><p>サンプル</p><div class="samples" id="samples"></div></div>
-<p class="privacy"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>写真は端末の外に出ません</p>
+<p class="note">エンタメ診断です。写真は端末の外に出ません</p>
 </div>
 </section>
 
-<section class="mission" id="missionCard" aria-label="写真ミッション">
-<div class="mission-head"><span class="mission-badge">写真ミッション</span><button class="mission-reset" id="missionResetBtn" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>お題を変える</button></div>
-<div aria-live="polite">
-<div class="mission-main"><span class="mission-target" id="missionTarget"></span>を狙え！</div>
-<ul class="shots" id="missionShots"></ul>
-</div>
-</section>
-<nav class="home-nav" id="homeNav" aria-label="その他の画面">
-<button class="btn btn-ghost" id="openGalleryBtn" type="button">16タイプ図鑑</button>
-<button class="btn btn-ghost" id="openHowBtn" type="button">診断のしくみ</button>
-</nav>
-
-<section class="hidden" id="stageCamera">
-<div class="stage-nav"><button class="btn btn-ghost" type="button" data-home>← 最初に戻る</button><h2 tabindex="-1" data-heading>カメラ</h2></div>
-<div class="preview-card">
+<section class="stage hidden" id="stageCamera">
+<div class="poster" data-mission-color>
+<div class="bar"><button class="link" type="button" data-home>← 最初に戻る</button></div>
 <div class="cam-mission" id="camMission">
-<div class="mission-main"><span class="mission-target" id="camMissionTarget"></span>を狙え！</div>
-<ul class="shots" id="camMissionShots"></ul>
+<h2 class="headline" tabindex="-1" data-heading><span id="camMissionTarget"></span>を狙え</h2>
+<div class="cam-animal" id="camMissionAnimal"></div>
+<ul class="shots" id="camMissionShots" aria-label="撮り方"></ul>
 </div>
-<div class="cam-frame" id="camFrame">
+<div class="photo-frame" id="camFrame">
 <video id="cameraVideo" autoplay playsinline muted aria-label="カメラの映像"></video>
 <img id="cameraShot" class="hidden" alt="撮影した写真">
-<button class="cam-switch hidden" id="flipCameraBtn" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2.5 21 6.5l-4 4"/><path d="M3 12.5v-1a5 5 0 0 1 5-5h13"/><path d="M7 21.5 3 17.5l4-4"/><path d="M21 11.5v1a5 5 0 0 1-5 5H3"/></svg><span id="flipCameraLabel">外カメラ</span></button>
-<div class="cam-guide" id="camGuide" aria-hidden="true"><i></i></div>
+<svg class="cam-guide" id="camGuide" viewBox="0 0 100 100" aria-hidden="true"><polygon points="37,12 63,12 81,32 81,66 63,88 37,88 19,66 19,32"/></svg>
 <div class="cam-loading" id="camLoading" role="status">カメラを起動しています…<br>聞かれたら「許可」を押してね</div>
 </div>
+</div>
+<div class="panel">
 <div class="cam-error hidden" id="cameraError" role="alert">
 <h3>カメラを開けませんでした</h3>
 <p id="cameraErrorText"></p>
-<div class="actions">
-<button class="btn btn-primary" id="fallbackFileBtn" type="button">写真を選ぶ</button>
+<button class="btn btn-primary btn-main" id="fallbackFileBtn" type="button">写真を選ぶ</button>
 <button class="btn btn-ghost" id="fallbackCaptureBtn" type="button">カメラアプリで撮る</button>
 <button class="btn btn-ghost" id="cameraRetryBtn" type="button">もう一度試す</button>
 </div>
-</div>
-<div class="actions" id="cameraLiveActions"><button class="shutter-btn" id="shutterBtn" type="button" disabled aria-label="撮影する"><i></i></button></div>
-<div class="actions hidden" id="cameraReviewActions">
-<button class="btn btn-primary" id="usePhotoBtn" type="button">これで診断</button>
+<div class="shutter-row" id="cameraLiveActions"><button class="btn btn-ghost hidden" id="flipCameraBtn" type="button"><span id="flipCameraLabel">外カメラ</span></button><button class="shutter-btn" id="shutterBtn" type="button" disabled aria-label="撮影する"><i></i></button></div>
+<div class="choices hidden" id="cameraReviewActions">
+<button class="btn btn-primary btn-main" id="usePhotoBtn" type="button">これで診断</button>
 <button class="btn btn-ghost" id="retakeBtn" type="button">撮り直す</button>
 </div>
 </div>
 </section>
 
-<section class="hidden" id="stagePreview">
-<div class="stage-nav"><button class="btn btn-ghost" type="button" data-home>← 最初に戻る</button><h2 tabindex="-1" data-heading>写真の確認</h2></div>
-<div class="preview-card" id="previewCard">
+<section class="stage hidden" id="stagePreview">
+<div class="poster" id="previewCard" data-mission-color>
+<div class="bar"><button class="link" type="button" data-home>← 最初に戻る</button></div>
+<h2 class="headline" tabindex="-1" data-heading>この写真で診断</h2>
 <div class="photo-frame">
 <img id="previewImg" alt="診断に使う写真">
-<div class="scanline"></div>
-<span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+<div class="scanline" aria-hidden="true"></div>
 </div>
-<div class="step" id="statusStep" role="status"></div>
-<div class="bar hidden" id="progressWrap" aria-hidden="true"><i id="progressBar"></i></div>
+</div>
+<div class="panel">
+<p class="step" id="statusStep" role="status"></p>
+<div class="progress hidden" id="progressWrap" aria-hidden="true"><i id="progressBar"></i></div>
 <button class="btn btn-ghost hidden" id="skipBtn" type="button">スキップ</button>
-<div class="actions" id="previewActions">
-<button class="btn btn-primary" id="startBtn" type="button">診断スタート</button>
+<div class="choices" id="previewActions">
+<button class="btn btn-primary btn-main" id="startBtn" type="button">診断スタート</button>
 <button class="btn btn-ghost" id="changeBtn" type="button">写真を変える</button>
 </div>
 </div>
 </section>
 
-<section class="hidden" id="stageResult">
-<div class="stage-nav"><button class="btn btn-ghost" type="button" data-home>← 最初に戻る</button><h2 tabindex="-1" data-heading>診断結果</h2></div>
-<div class="result-card">
-<div class="result-head" id="resultHead">
+<section class="stage hidden" id="stageResult">
+<div class="poster result-poster" id="resultHead">
 <div class="confetti" id="confetti" aria-hidden="true"></div>
-<div class="result-faces"><img class="result-photo" id="resultPhoto" alt="診断した写真"><div class="result-face" id="resultFace" aria-hidden="true"></div></div>
-<div class="group" id="resultGroup"></div>
-<div class="mbti-letters" id="resultCode"></div>
-<div class="type-name" id="resultName"></div>
-<div class="type-catch" id="resultCatch"></div>
+<div class="bar"><button class="link" type="button" data-home>← 最初に戻る</button></div>
+<h2 class="code" tabindex="-1" data-heading id="resultCode"></h2>
+<div class="animal" id="resultFace"></div>
+<div class="who"><img class="who-photo" id="resultPhoto" alt="診断した写真"><p class="type-name" id="resultName"></p></div>
+<p class="type-catch" id="resultCatch"></p>
 </div>
-<div class="result-body">
+<div class="panel">
+<button class="btn btn-primary btn-main hidden" id="shareBtn" type="button">画像をシェア</button>
+<div class="pair"><button class="btn btn-primary" id="cardBtn" type="button">画像を保存</button><button class="btn btn-ghost" id="copyBtn" type="button">文字をコピー</button></div>
+<label class="share-face"><input type="checkbox" id="shareFace" checked>顔写真を入れる</label>
 <div class="mission-result" id="missionResult"><p class="mr-title" id="missionResultTitle"></p><p id="missionResultText"></p></div>
 <p class="desc" id="resultDesc"></p>
-<div class="ai-comment hidden" id="aiComment"><p class="ai-badge">AIのひとこと</p><p id="aiCommentText"></p></div>
+<div class="ai-comment hidden" id="aiComment"><h3>AIのひとこと</h3><p id="aiCommentText"></p></div>
 <div class="dims" id="dims"></div>
 <p class="runner-up hidden" id="runnerUp"></p>
-<div class="share-box">
-<img id="sharePreview" alt="シェア画像">
-<label class="share-face"><input type="checkbox" id="shareFace" checked>顔写真を入れる</label>
-<div class="actions">
-<button class="btn btn-primary hidden" id="shareBtn" type="button">画像をシェア</button>
-<button class="btn btn-primary" id="cardBtn" type="button">画像を保存</button>
-<button class="btn btn-ghost" id="copyBtn" type="button">文字をコピー</button>
-</div>
-</div>
 <details class="details-fold" id="resultDetails">
 <summary>くわしく見る</summary>
-<div class="grid2">
-<div class="mini"><h3>キーワード</h3><div class="tags" id="resultTags"></div></div>
-<div class="mini"><h3>強み</h3><p id="resultStrong"></p></div>
-<div class="mini"><h3>ちょっと注意</h3><p id="resultWeak"></p></div>
-<div class="mini"><h3>恋愛スタイル</h3><p id="resultLove"></p></div>
-<div class="mini"><h3>仕事スタイル</h3><p id="resultWork"></p></div>
-<div class="mini"><h3>相性がいいタイプ</h3><div class="match" id="resultMatch"></div></div>
-<div class="mini"><h3>写真の測定値（50が真ん中）</h3><ul class="values" id="faceDataList"></ul></div>
+<div class="facts">
+<div><h3>キーワード</h3><p id="resultTags"></p></div>
+<div><h3>強み</h3><p id="resultStrong"></p></div>
+<div><h3>ちょっと注意</h3><p id="resultWeak"></p></div>
+<div><h3>恋愛スタイル</h3><p id="resultLove"></p></div>
+<div><h3>仕事スタイル</h3><p id="resultWork"></p></div>
+<div><h3>相性がいいタイプ</h3><div class="match" id="resultMatch"></div></div>
+<div><h3>写真の測定値（50が真ん中）</h3><ul class="values" id="faceDataList"></ul></div>
 </div>
 </details>
-</div>
 </div>
 </section>
 </main>
 
 <section class="overlay hidden" id="gallerySection" role="dialog" aria-modal="true" aria-labelledby="galleryTitle">
-<div class="overlay-head"><h2 id="galleryTitle">16タイプ図鑑</h2><button class="btn btn-ghost" type="button" data-close>閉じる</button></div>
-<div class="overlay-inner"><div class="type-grid" id="typeGrid"></div></div>
+<div class="bar"><h2 id="galleryTitle">16タイプ図鑑</h2><button class="link" type="button" data-close>閉じる</button></div>
+<div class="type-grid" id="typeGrid"></div>
 </section>
 
 <section class="overlay hidden" id="howSection" role="dialog" aria-modal="true" aria-labelledby="howTitle">
-<div class="overlay-head"><h2 id="howTitle">診断のしくみ</h2><button class="btn btn-ghost" type="button" data-close>閉じる</button></div>
-<div class="overlay-inner how">
-<ol>
-<li>明るくて鮮やかだとE、暗めで落ち着いた色だとI。</li>
-<li>細かい柄や物が多いとS、すっきりしているとN。</li>
-<li>くっきりした白い光だとT、やわらかくあたたかい光だとF。</li>
-<li>左右がそろうとJ、ずれるとP。</li>
-</ol>
-<p>見ているのは写真の写り方だけ。顔立ちや表情、性格は判定していません。</p>
-<p class="note">MBTIはThe Myers &amp; Briggs Foundationの商標または登録商標です。このアプリは同団体とは関係ありません。</p>
+<div class="bar"><h2 id="howTitle">診断のしくみ</h2><button class="link" type="button" data-close>閉じる</button></div>
+<div class="how">
+<p>写真の写り方だけで決まります。顔立ちや表情、性格は判定していません。</p>
+<ul class="axes">
+<li><b>E</b><span>明るい・鮮やか</span><span>暗め・落ち着いた色</span><b>I</b></li>
+<li><b>S</b><span>細かい柄や物が多い</span><span>すっきり</span><b>N</b></li>
+<li><b>T</b><span>くっきり・白い光</span><span>やわらかい・あたたかい光</span><b>F</b></li>
+<li><b>J</b><span>左右がそろう</span><span>左右がずれる</span><b>P</b></li>
+</ul>
 <div class="ai-diag hidden" id="aiDiag">
 <h3>AIのひとこと</h3>
 <p>使える端末では、結果に短いコメントがつきます。写真も文章も端末の外に出ません。</p>
 <p>状態：<b id="aiStatusText" role="status">確認しています…</b></p>
-<div class="actions">
+<div class="pair">
 <button class="btn btn-ghost" id="aiCheckBtn" type="button">もう一度確認</button>
 <button class="btn btn-ghost hidden" id="aiDownloadBtn" type="button">準備する</button>
 <button class="btn btn-ghost hidden" id="aiTestBtn" type="button">試す</button>
 </div>
 <p class="hidden" id="aiTestText" role="status"></p>
 </div>
+<p class="note">MBTIはThe Myers &amp; Briggs Foundationの商標または登録商標です。このアプリは同団体とは関係ありません。</p>
 </div>
 </section>
 
-<div class="modal hidden" id="typeModal" role="dialog" aria-modal="true" aria-labelledby="modalCode modalName">
-<div class="modal-backdrop" data-close-backdrop></div>
-<div class="modal-card">
-<div class="modal-head" id="modalHead">
-<button class="modal-close" type="button" aria-label="閉じる" data-close>×</button>
-<div class="modal-face" id="modalFace" aria-hidden="true"></div>
-<div class="group" id="modalGroup"></div>
-<div class="mbti-letters code" id="modalCode"></div>
-<div class="type-name" id="modalName"></div>
-<div class="type-catch" id="modalCatch"></div>
+<section class="overlay type-detail hidden" id="typeModal" role="dialog" aria-modal="true" aria-labelledby="modalCode modalName">
+<div class="poster" id="modalHead">
+<div class="bar"><button class="link" type="button" data-close>閉じる</button></div>
+<h2 class="code" id="modalCode"></h2>
+<div class="animal" id="modalFace"></div>
+<p class="type-name" id="modalName"></p>
+<p class="type-catch" id="modalCatch"></p>
 </div>
-<div class="modal-body">
+<div class="panel">
 <p class="desc" id="modalDesc"></p>
-<div class="grid2">
-<div class="mini"><h3>キーワード</h3><div class="tags" id="modalTags"></div></div>
-<div class="mini"><h3>強み</h3><p id="modalStrong"></p></div>
-<div class="mini"><h3>ちょっと注意</h3><p id="modalWeak"></p></div>
-<div class="mini"><h3>恋愛スタイル</h3><p id="modalLove"></p></div>
-<div class="mini"><h3>仕事スタイル</h3><p id="modalWork"></p></div>
+<div class="facts">
+<div><h3>キーワード</h3><p id="modalTags"></p></div>
+<div><h3>強み</h3><p id="modalStrong"></p></div>
+<div><h3>ちょっと注意</h3><p id="modalWeak"></p></div>
+<div><h3>恋愛スタイル</h3><p id="modalLove"></p></div>
+<div><h3>仕事スタイル</h3><p id="modalWork"></p></div>
 </div>
 </div>
-</div>
-</div>
+</section>
 
 <div class="toast" id="toast" role="status"></div>
 <script src="assets/measure.js"></script>
 <script src="assets/data.js"></script>
+<script src="assets/animals.js"></script>
 <script src="assets/samples.js"></script>
 <script src="assets/app.js"></script>
 </body>

@@ -40,10 +40,19 @@ test("文字と背景のコントラストが4.5以上", () => {
   ok("#FFFFFF", token("coral-btn"), "主ボタン");
   ok(ink, token("yellow"), "ミッション");
   for (const [src, name] of [[light, "明"], [dark, "暗"]]) {
-    for (const bg of ["bg", "card", "card2", "achieved-bg"]) ok(token("ink", src), token(bg, src), name + " ink/" + bg);
-    for (const bg of ["bg", "card"]) ok(token("ink2", src), token(bg, src), name + " ink2/" + bg);
-    ok(token("accent-text", src), token("bg", src), name + " 見出し");
+    for (const bg of ["bg", "card2"]) ok(token("ink", src), token(bg, src), name + " ink/" + bg);
+    for (const bg of ["bg"]) ok(token("ink2", src), token(bg, src), name + " ink2/" + bg);
   }
+});
+
+test("切り抜いた動物が16体とも埋め込まれている", () => {
+  const animals = read("assets/animals.js");
+  for (const code of D.ORDER) assert.match(animals, new RegExp(code + ': "data:image/webp;base64,[A-Za-z0-9+/=]{4000,}"'), code);
+});
+
+test("画面のCSS変数がすべて定義されている", () => {
+  const defined = new Set([...css.matchAll(/(--[\w-]+):/g)].map((m) => m[1]).concat("--type-ink"));
+  for (const [, name] of (css + app).matchAll(/(?:var\(|css\(")(--[\w-]+)/g)) assert.ok(defined.has(name), name);
 });
 
 test("app.js が参照する部品が index.html にある", () => {

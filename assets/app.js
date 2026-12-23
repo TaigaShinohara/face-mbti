@@ -19,7 +19,7 @@
   function label(code) { return code + "（" + TYPES[code].name + "）"; }
   function faceImage(code) {
     var img = make("img");
-    img.src = "assets/type-" + code.toLowerCase() + ".jpg";
+    img.src = window.FaceAnimals[code];
     img.alt = "";
     return img;
   }
@@ -65,30 +65,37 @@
     if (stage === "preview" && next !== "preview") cancelRun();
     stage = next;
     Object.keys(STAGES).forEach(function (s) { show(STAGES[s], s === next); });
-    show("heroHeader", next === "home");
-    show("missionCard", next === "home");
-    show("homeNav", next === "home");
     if (leavingHome) pushLayer(resetHome);
+    syncTheme();
     window.scrollTo(0, 0);
     var heading = $(STAGES[next]).querySelector("[data-heading]");
     if (heading) heading.focus({ preventScroll: true });
   }
   function resetHome() {
     importSeq++; photo = null; share = null; captured = null;
-    ["previewImg", "resultPhoto", "sharePreview", "cameraShot"].forEach(function (id) { $(id).removeAttribute("src"); });
+    ["previewImg", "resultPhoto", "cameraShot"].forEach(function (id) { $(id).removeAttribute("src"); });
     setStage("home");
   }
   function goHome() { closeDownTo(0); }
   document.querySelectorAll("[data-home]").forEach(function (b) { b.addEventListener("click", goHome); });
 
+  /* 端末の上端の色を、いま見えている面の色にそろえる */
+  function syncTheme() {
+    var top = dialogs.length ? dialogs[dialogs.length - 1].el.id : "";
+    var color = top === "typeModal" ? TYPES[openCode].color : top ? css("--bg") :
+      TYPES[stage === "result" ? photo.reading.code : mission].color;
+    document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.content = color; });
+  }
+
   /* ---------- 小窓（図鑑・しくみ・タイプ詳細） ---------- */
-  var dialogs = [];
+  var dialogs = [], openCode = null;
   function syncDialogs() {
     var top = dialogs.length ? dialogs[dialogs.length - 1].el : null;
     [$("page"), $("gallerySection"), $("howSection"), $("typeModal")].forEach(function (el) {
       el.inert = !!top && el !== top;
     });
     document.documentElement.classList.toggle("locked", !!top);
+    syncTheme();
   }
   function openDialog(id) {
     var el = $(id), entry = { el: el, opener: document.activeElement };
@@ -105,7 +112,7 @@
       if (entry.opener && entry.opener.isConnected) entry.opener.focus({ preventScroll: true });
     });
   }
-  document.querySelectorAll("[data-close], [data-close-backdrop]").forEach(function (b) { b.addEventListener("click", closeTop); });
+  document.querySelectorAll("[data-close]").forEach(function (b) { b.addEventListener("click", closeTop); });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && dialogs.length) { e.preventDefault(); closeTop(); }
   });
@@ -116,20 +123,19 @@
     var t = TYPES[code];
     paint($(prefix + "Head"), code);
     fill($(prefix + "Face"), [faceImage(code)]);
-    $(prefix + "Group").textContent = D.GROUPS[t.group];
     $(prefix + "Code").textContent = code;
     $(prefix + "Name").textContent = t.name + "タイプ";
     $(prefix + "Catch").textContent = t.catch;
     $(prefix + "Desc").textContent = t.desc;
-    fill($(prefix + "Tags"), t.tags.map(function (x) { return make("span", x); }));
+    $(prefix + "Tags").textContent = [D.GROUPS[t.group]].concat(t.tags).join("・");
     $(prefix + "Strong").textContent = t.strong;
     $(prefix + "Weak").textContent = t.weak;
     $(prefix + "Love").textContent = t.love;
     $(prefix + "Work").textContent = t.work;
   }
   function openType(code) {
+    openCode = code;
     fillType("modal", code);
-    $("typeModal").querySelector(".modal-card").scrollTop = 0;
     openDialog("typeModal");
   }
   D.ORDER.forEach(function (code) {
@@ -137,8 +143,7 @@
     b.type = "button";
     paint(b, code);
     face.appendChild(faceImage(code));
-    face.firstChild.loading = "lazy";
-    fill(b, [face, make("span", code, "code"), make("span", TYPES[code].name, "nm")]);
+    fill(b, [make("span", code, "cd"), make("span", TYPES[code].name, "nm"), face]);
     b.addEventListener("click", function () { openType(code); });
     $("typeGrid").appendChild(b);
   });
@@ -148,15 +153,20 @@
   function pickMission() {
     var pool = D.ORDER.filter(function (c) { return c !== mission; });
     mission = pool[Math.floor(Math.random() * pool.length)];
+    document.querySelectorAll("[data-mission-color]").forEach(function (el) { paint(el, mission); });
     ["mission", "camMission"].forEach(function (p) {
-      var target = $(p + "Target");
-      target.textContent = label(mission);
-      paint(target, mission);
+      $(p + "Target").textContent = TYPES[mission].name;
+      fill($(p + "Animal"), [faceImage(mission)]);
       fill($(p + "Shots"), mission.split("").map(function (l) { return make("li", SHOTS[l]); }));
     });
   }
   pickMission();
-  $("missionResetBtn").addEventListener("click", pickMission);
+  syncTheme();
+  $("missionResetBtn").addEventListener("click", function () {
+    pickMission();
+    syncTheme();
+    $("dropZone").classList.add("swap");
+  });
 
   /* ---------- 写真の取り込み ---------- */
   var photo = null; /* { url, reading } */
@@ -271,6 +281,7 @@
     show("cameraShot", mode === "review");
     show("camFrame", mode !== "error");
     show("camMission", mode !== "error");
+    $("stageCamera").classList.toggle("no-camera", mode === "error");
     show("cameraLiveActions", mode === "loading" || mode === "live");
     show("cameraReviewActions", mode === "review");
     show("cameraError", mode === "error");
@@ -405,9 +416,9 @@
   var AXIS_LABELS = { ei: ["外向 E", "内向 I"], sn: ["感覚 S", "直観 N"], tf: ["思考 T", "感情 F"], jp: ["判断 J", "知覚 P"] };
   function axisRow(axis, a) {
     var plus = a.letter === M.AXES[axis][0], row = make("div", "", "dim");
-    var names = make("div", "", "dim-names"), track = make("div", "", "dim-track"), bar = make("div", "", "dim-fill");
+    var names = make("div", "", "dim-names"), track = make("div", "", plus ? "dim-track" : "dim-track right"), bar = make("div", "", "dim-fill");
     fill(names, [make("span", AXIS_LABELS[axis][0], plus ? "win" : ""), make("span", AXIS_LABELS[axis][1], plus ? "" : "win")]);
-    bar.style.cssText = (plus ? "left" : "right") + ":0;width:" + a.percent + "%;background:var(--axis-" + axis + ")";
+    bar.style.width = a.percent + "%";
     track.appendChild(bar);
     fill(row, [names, track, make("div", a.letter + " " + a.percent + "%・" + a.reason, "dim-why")]);
     return row;
@@ -417,6 +428,7 @@
     setStage("result");
     $("resultPhoto").src = photo.url;
     fillType("result", r.code);
+    $("stageResult").style.setProperty("--type-ink", M.inkOn(TYPES[r.code].color, css("--paper")));
     $("resultDetails").open = false;
     fill($("dims"), M.AXIS_ORDER.map(function (x) { return axisRow(x, r.axes[x]); }));
     show("runnerUp", !!r.runnerUp);
@@ -440,13 +452,12 @@
     var missing = mission.split("").filter(function (l, i) { return code[i] !== l; });
     var hit = !missing.length;
     photo.missionHit = hit;
-    $("missionResult").classList.toggle("achieved", hit);
     $("missionResultTitle").textContent = hit ? "ミッション達成！" : missing.length === 1 ? "あと少し！" : label(mission) + "まで、あと" + missing.length + "つ";
     $("missionResultText").textContent = hit ? label(mission) + "を撮れました。" :
       (missing.length === 1 ? label(mission) + "まで、あと1つ。" : "") + "次は「" + missing.map(function (l) { return SHOTS[l]; }).join("」「") + "」";
     $("confetti").textContent = "";
     if (hit && !calm.matches) {
-      var colors = ["--yellow", "--coral", "--teal", "--axis-sn", "--paper"].map(css);
+      var colors = ["--yellow", "--coral", "--teal", "--paper"].map(css);
       for (var i = 0; i < 28; i++) {
         var p = make("i");
         p.style.cssText = "left:" + Math.random() * 100 + "%;background:" + colors[i % colors.length] +
@@ -461,10 +472,10 @@
   var shareSeq = 0;
   var HEAD_FONT = "'Zen Kaku Gothic New', sans-serif", BODY_FONT = "'M PLUS 1p', sans-serif";
 
-  function rounded(g, x, y, w, h, r) {
-    g.beginPath(); g.moveTo(x + r, y);
-    g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
-    g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+  function shape(g, points) {
+    g.beginPath();
+    points.forEach(function (p) { g.lineTo(p[0], p[1]); });
+    g.closePath();
   }
   function write(g, text, x, y, size, weight, family, color) {
     do { g.font = weight + " " + size + "px " + family; size -= 2; } while (g.measureText(text).width > 888 && size > 20);
@@ -486,57 +497,56 @@
       img.src = url;
     });
   }
-  /* index.html を直接開いた場合、ブラウザは assets の画像をCanvasから書き出せない */
-  function exportable(img) {
-    if (!img) return null;
-    var c = document.createElement("canvas"); c.width = c.height = 1;
-    var g = c.getContext("2d");
-    try { g.drawImage(img, 0, 0, 1, 1); g.getImageData(0, 0, 1, 1); return img; } catch (e) { return null; }
-  }
-  function drawCard(img, r, hit) {
+  /* 結果画面と同じ構図にする：上にタイプの色と動物、下に紙の面 */
+  function drawCard(animal, face, r, hit) {
     var t = TYPES[r.code], c = document.createElement("canvas"); c.width = 1080; c.height = 1920;
     var g = c.getContext("2d"), paper = css("--paper"), ink = css("--paper-ink"), sub = css("--paper-sub");
-    var typeInk = M.inkOn(t.color, paper), cx = 540, cy = 430, rad = 196;
+    var on = M.textOn(t.color, ink), L = 96, R = 984;
     g.fillStyle = t.color; g.fillRect(0, 0, 1080, 1920);
-    g.fillStyle = paper; rounded(g, 48, 48, 984, 1824, 40); g.fill();
-    g.textAlign = "center"; g.textBaseline = "middle";
-    write(g, "顔写真MBTI診断", cx, 138, 40, 700, BODY_FONT, ink);
-    g.save(); g.beginPath(); g.arc(cx, cy, rad, 0, Math.PI * 2); g.clip();
-    g.fillStyle = t.color; g.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
-    if (img) g.drawImage(img, cx - rad, cy - rad, rad * 2, rad * 2);
-    else write(g, t.name, cx, cy, 84, 900, HEAD_FONT, M.textOn(t.color, ink));
-    g.restore();
+    g.textAlign = "left"; g.textBaseline = "middle";
+    write(g, "顔写真MBTI診断", L, 116, 40, 700, BODY_FONT, on);
+    write(g, r.code, L - 8, 282, 300, 900, HEAD_FONT, on);
+    if (animal) {
+      var k = Math.min(900 / animal.width, 720 / animal.height), w = animal.width * k, h = animal.height * k;
+      g.drawImage(animal, 540 - w / 2, 760 - h / 2, w, h);
+    }
+    var nameX = L;
+    if (face) {
+      var x = 72, y = 960, s = 250, q = 0.3 * s;
+      g.save();
+      shape(g, [[x + q, y], [x + s - q, y], [x + s, y + q], [x + s, y + s - q], [x + s - q, y + s], [x + q, y + s], [x, y + s - q], [x, y + q]]);
+      g.clip(); g.drawImage(face, x, y, s, s); g.restore();
+      nameX = 360;
+    }
+    write(g, t.name + "タイプ", nameX, 1172, 88, 900, HEAD_FONT, on);
+    write(g, t.catch, L, 1282, 46, 700, BODY_FONT, on);
+    g.fillStyle = paper; shape(g, [[0, 1440], [1080, 1346], [1080, 1920], [0, 1920]]); g.fill();
     if (hit) {
-      g.save(); g.translate(790, 610); g.rotate(-0.12);
-      g.fillStyle = css("--yellow"); rounded(g, -190, -46, 380, 92, 12); g.fill();
-      write(g, "ミッション達成！", 0, 2, 44, 900, HEAD_FONT, ink);
+      g.save(); g.translate(770, 420); g.rotate(-0.1);
+      g.fillStyle = css("--yellow"); shape(g, [[-220, -52], [220, -52], [220, 28], [196, 52], [-220, 52]]); g.fill();
+      g.textAlign = "center"; write(g, "ミッション達成！", 0, 2, 48, 900, HEAD_FONT, ink);
       g.restore();
     }
-    write(g, D.GROUPS[t.group], cx, 716, 36, 700, BODY_FONT, typeInk);
-    write(g, r.code, cx, 832, 168, 900, HEAD_FONT, typeInk);
-    write(g, t.name + "タイプ", cx, 960, 66, 900, HEAD_FONT, ink);
-    write(g, t.catch, cx, 1042, 42, 700, BODY_FONT, sub);
     M.AXIS_ORDER.forEach(function (axis, i) {
-      var a = r.axes[axis], y = 1130 + i * 148, w = 888 * a.percent / 100, plus = a.letter === M.AXES[axis][0];
-      g.textAlign = "left"; write(g, AXIS_LABELS[axis][0], 96, y, 36, 700, BODY_FONT, ink);
-      g.textAlign = "right"; write(g, AXIS_LABELS[axis][1], 984, y, 36, 700, BODY_FONT, ink);
-      g.textAlign = "center";
-      g.fillStyle = css("--paper-line"); rounded(g, 96, y + 26, 888, 38, 12); g.fill();
-      g.fillStyle = css(axis === "tf" ? "--paper-tf" : "--axis-" + axis); rounded(g, plus ? 96 : 984 - w, y + 26, w, 38, 12); g.fill();
-      write(g, a.letter + " " + a.percent + "%・" + a.reason, cx, y + 96, 32, 700, BODY_FONT, sub);
+      var a = r.axes[axis], top = 1494 + i * 74, len = 560 * a.percent / 100, plus = a.letter === M.AXES[axis][0];
+      g.textAlign = "left"; write(g, AXIS_LABELS[axis][0], L, top, 34, 700, BODY_FONT, plus ? ink : sub);
+      g.textAlign = "right"; write(g, AXIS_LABELS[axis][1], R, top, 34, 700, BODY_FONT, plus ? sub : ink);
+      g.fillStyle = css("--paper-line"); g.fillRect(260, top - 14, 560, 28);
+      g.fillStyle = M.inkOn(t.color, paper); g.fillRect(plus ? 260 : 820 - len, top - 14, len, 28);
     });
-    write(g, "#顔写真MBTI診断", cx, 1764, 40, 700, BODY_FONT, ink);
-    write(g, "写真の写り方で決まるエンタメ診断です", cx, 1822, 32, 700, BODY_FONT, sub);
+    g.textAlign = "left";
+    write(g, "#顔写真MBTI診断", L, 1808, 40, 700, BODY_FONT, ink);
+    write(g, "写真の写り方で決まるエンタメ診断です", L, 1862, 32, 700, BODY_FONT, sub);
     return c;
   }
   function makeShare() {
     var seq = ++shareSeq, r = photo.reading, hit = photo.missionHit, t = TYPES[r.code];
-    var picture = $("shareFace").checked ? photo.url : "assets/type-" + r.code.toLowerCase() + ".jpg";
+    var face = $("shareFace").checked ? loadPicture(photo.url) : null;
     share = null;
     $("cardBtn").disabled = $("shareBtn").disabled = true;
-    Promise.all([loadPicture(picture), fontsReady(t.catch + t.name + "タイプ顔写真診断ミッション達成！")]).then(function (v) {
+    Promise.all([loadPicture(window.FaceAnimals[r.code]), face, fontsReady(r.code + t.catch + t.name + "タイプ顔写真診断ミッション達成！")]).then(function (v) {
       return new Promise(function (resolve, reject) {
-        drawCard(exportable(v[0]), r, hit).toBlob(function (b) { if (b) resolve(b); else reject(new Error("empty")); }, "image/png");
+        drawCard(v[0], v[1], r, hit).toBlob(function (b) { if (b) resolve(b); else reject(new Error("empty")); }, "image/png");
       });
     }).then(function (blob) {
       if (seq !== shareSeq || stage !== "result") return;
@@ -545,9 +555,6 @@
         var file = new File([blob], share.name, { type: "image/png" });
         if (navigator.canShare && navigator.canShare({ files: [file] })) share.file = file;
       } catch (e) {}
-      var preview = $("sharePreview"), url = URL.createObjectURL(blob);
-      preview.onload = preview.onerror = function () { URL.revokeObjectURL(url); };
-      preview.src = url;
       /* 主ボタンは1つだけ。共有できる端末では共有、できない端末では保存 */
       show("shareBtn", !!share.file);
       $("cardBtn").classList.toggle("btn-primary", !share.file);
@@ -555,7 +562,11 @@
       $("cardBtn").disabled = $("shareBtn").disabled = false;
     }).catch(function () { if (seq === shareSeq) toast("シェア画像を作れませんでした"); });
   }
-  $("shareFace").addEventListener("change", function () { if (stage === "result") makeShare(); });
+  /* 画面の顔写真も一緒に消し、見えているとおりの画像を渡す */
+  $("shareFace").addEventListener("change", function () {
+    show("resultPhoto", this.checked);
+    if (stage === "result") makeShare();
+  });
   $("shareBtn").addEventListener("click", function () {
     if (!share || !share.file) return;
     navigator.share({ files: [share.file], text: "#顔写真MBTI診断" }).catch(function (e) {
